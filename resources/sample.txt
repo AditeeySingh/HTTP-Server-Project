@@ -1,0 +1,12 @@
+Multi-threaded HTTP Server — sample text
+
+A small hand-written sample I keep in the repo for quick checks. Use this to verify downloads and text handling.
+
+What I usually check:
+- File is served as binary when requested
+- Content-Length matches the served bytes
+- No trailing whitespace or unexpected null bytes
+
+Tip: run the integrity test in `test_client.py` or download and compare checksums manually.
+
+Enjoy — Aditeey Singh Jadon

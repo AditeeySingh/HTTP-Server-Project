@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>About — MT HTTP Server</title>
+<style>
+  :root{ --bg:#020203; --accent:#00ff77; --muted:#4f6b5a; --panel:rgba(10,12,10,0.6) }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:28px;font-family: "Fira Mono", monospace;background:linear-gradient(180deg,#020203,#050506);
+    color:var(--accent);
+  }
+  header{padding:16px 18px;border-radius:8px;margin-bottom:20px;border:1px solid rgba(0,255,119,0.06);background:linear-gradient(90deg, rgba(0,0,0,0.2), rgba(255,255,255,0.02))}
+  h1{margin:0;font-size:20px}
+  nav{margin:12px 0;display:flex;gap:12px}
+  nav a{color:var(--accent);text-decoration:none;padding:6px 10px;border-radius:6px;border:1px solid transparent}
+  nav a:hover{background:rgba(0,255,119,0.03)}
+  main{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1fr 380px;gap:18px}
+  .card{background:var(--panel);padding:18px;border-radius:10px;border:1px solid rgba(0,255,119,0.05)}
+  .feature{border-left:3px solid rgba(0,255,119,0.08);padding:12px;margin-bottom:12px}
+  ul{padding-left:18px}
+  ul li{margin:8px 0;color:var(--accent)}
+  .specs{font-size:13px;color:#bffdca}
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+  <header>
+    <h1>About — Multi-threaded HTTP Server</h1>
+    <div style="color:var(--muted);font-size:13px;margin-top:6px">from-scratch Python socket server — hardened & high-concurrency</div>
+  </header>
+
+  <nav>
+    <a href="/">home</a>
+    <a href="/about.html">about</a>
+    <a href="/contact.html">contact</a>
+  </nav>
+
+  <main>
+    <section class="card">
+      <h2 style="margin-top:0;color:var(--accent)">Project Overview</h2>
+      <p style="color:#cffecc">A hand-rolled HTTP/1.1 server implemented in Python using low-level sockets. Designed to demonstrate concurrency, safe file serving, and minimal dependency deployment.</p>
+
+      <h3 style="color:var(--accent);margin-top:10px">Key Features</h3>
+      <div class="feature"><strong>Multi-threading</strong><div class="muted" style="color:#9fe6bd;font-size:13px">Configurable thread pool & worker lifecycle</div></div>
+      <div class="feature"><strong>Binary Transfer</strong><div class="muted" style="color:#9fe6bd;font-size:13px">Proper MIME headers for images & files</div></div>
+      <div class="feature"><strong>JSON Uploads</strong><div class="muted" style="color:#9fe6bd;font-size:13px">POST /upload writes timestamped JSON to uploads/</div></div>
+      <div class="feature"><strong>Security</strong><div class="muted" style="color:#9fe6bd;font-size:13px">Path traversal prevention & Host header checks</div></div>
+
+    </section>
+
+    <aside class="card">
+      <h3 style="margin-top:0;color:var(--accent)">Technical Specs</h3>
+      <div class="specs">
+        <ul>
+          <li><strong>Protocol:</strong> HTTP/1.1</li>
+          <li><strong>Socket:</strong> TCP</li>
+          <li><strong>Default Port:</strong> 8080</li>
+          <li><strong>Max Queue:</strong> 50</li>
+          <li><strong>Request Limit:</strong> 8 KB</li>
+          <li><strong>Timeout:</strong> 30s</li>
+        </ul>
+      </div>
+      <div style="margin-top:12px;color:var(--muted);font-size:13px">Designed for demos, teaching, and local testing. Secure for lab environments; for production use consider TLS, WAF, and hardened process isolation.</div>
+    </aside>
+  </main>
+</body>
+</html>

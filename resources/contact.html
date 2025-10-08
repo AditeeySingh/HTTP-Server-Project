@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Contact / Testing — MT Server</title>
+<style>
+  :root{--bg:#020203;--panel:rgba(8,12,10,0.6);--accent:#00ff77;--muted:#6a8a73}
+  *{box-sizing:border-box}
+  body{margin:0;padding:28px;font-family:"Fira Mono",monospace;background:linear-gradient(180deg,#020203,#050506);color:var(--accent)}
+  header{padding:14px;border-radius:8px;border:1px solid rgba(0,255,119,0.06);margin-bottom:12px}
+  nav{display:flex;gap:12px;margin:8px 0}
+  nav a{color:var(--accent);text-decoration:none;padding:6px 10px;border-radius:6px}
+  nav a:hover{background:rgba(0,255,119,0.03)}
+  main{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:14px}
+  .card{background:var(--panel);padding:16px;border-radius:10px;border:1px solid rgba(0,255,119,0.04)}
+  .code{background:#020402;padding:12px;border-radius:8px;border-left:3px solid rgba(0,255,119,0.06);color:#bfffd6;overflow:auto;font-size:13px}
+  h2{margin-top:0;color:var(--accent)}
+  ul li{margin:8px 0;color:var(--accent)}
+</style>
+</head>
+<body>
+  <header>
+    <h1>Server Info & Testing</h1>
+    <div style="color:var(--muted);font-size:13px">Quick endpoints, curls, and expected codes — terminal style.</div>
+  </header>
+
+  <nav>
+    <a href="/">home</a>
+    <a href="/about.html">about</a>
+    <a href="/contact.html">contact</a>
+  </nav>
+
+  <main>
+    <section class="card">
+      <h2>Endpoints</h2>
+      <div style="margin-bottom:8px;color:#cffecc"><strong>GET</strong> serves HTML and files directly. <strong>POST /upload</strong> accepts JSON and stores files.</div>
+
+      <div class="code">
+GET /about.html  →  Displays about page<br>
+GET /logo.png    →  Downloads PNG<br>
+GET /sample.txt  →  Downloads text file
+      </div>
+
+      <h3 style="margin-top:12px;color:var(--accent)">POST /upload</h3>
+      <div class="code">POST /upload<br>Content-Type: application/json<br>{"key":"value","data":[1,2,3]}</div>
+    </section>
+
+    <section class="card">
+      <h2>Testing Commands</h2>
+
+      <div class="code">
+# Start server (default) <br>
+python server.py<br><br>
+
+# Custom port & host & threads<br>
+python server.py 8000 0.0.0.0 20
+      </div>
+
+      <div style="height:10px"></div>
+
+      <h3 style="color:var(--accent)">GET / POST examples</h3>
+      <div class="code">curl http://localhost:8080/<br>curl http://localhost:8080/about.html<br>curl -O http://localhost:8080/sample.txt</div>
+
+      <div style="height:8px"></div>
+
+      <div class="code">curl -X POST http://localhost:8080/upload \\
+  -H "Content-Type: application/json" \\
+  -d '{"test":"data","timestamp":"2024-03-15"}'</div>
+    </section>
+
+    <section class="card">
+      <h2>Concurrent Testing</h2>
+      <div class="code">for i in {1..10}; do<br>  curl http://localhost:8080/ &<br>done<br>wait</div>
+
+      <h3 style="color:var(--accent);margin-top:10px">Expected Responses</h3>
+      <ul>
+        <li>200 OK — file retrieved</li>
+        <li>201 Created — JSON saved</li>
+        <li>400 Bad Request — malformed</li>
+        <li>403 Forbidden — path traversal / host mismatch</li>
+        <li>404 Not Found — file missing</li>
+        <li>405 Method Not Allowed — invalid method</li>
+        <li>415 Unsupported Media Type — wrong content-type</li>
+        <li>503 Service Unavailable — overloaded</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

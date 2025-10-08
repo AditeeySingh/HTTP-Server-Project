@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Multi-threaded HTTP Server — Terminal</title>
+<style>
+  :root{
+    --bg:#040405;
+    --panel:#071012;
+    --accent:#00ff77;
+    --muted:#5a6b5a;
+    --glow: 0 0 18px rgba(0,255,119,0.09), 0 0 6px rgba(0,255,119,0.04);
+    --card: rgba(15,20,18,0.6);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    min-height:100%;
+    background:
+      linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.85)),
+      radial-gradient(1200px 600px at 10% 10%, rgba(0,255,119,0.02), transparent 8%),
+      var(--bg);
+    color:var(--accent);
+    font-family: "Fira Mono", "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding:28px;
+  }
+
+  /* header */
+  header{
+    display:flex;
+    gap:18px;
+    align-items:center;
+    justify-content:space-between;
+    background:linear-gradient(90deg, rgba(0,0,0,0.2), rgba(255,255,255,0.02));
+    padding:20px 24px;
+    border-radius:10px;
+    box-shadow:var(--glow);
+    border:1px solid rgba(0,255,119,0.06);
+    margin-bottom:20px;
+    position:relative;
+    overflow:hidden;
+  }
+  .title{
+    display:flex;
+    gap:14px;
+    align-items:center;
+  }
+  .logo {
+    width:48px;height:48px;border-radius:8px;
+    background:
+      linear-gradient(135deg, rgba(0,255,119,0.08), rgba(0,255,119,0.02));
+    border:1px solid rgba(0,255,119,0.08);
+    box-shadow: 0 6px 24px rgba(0,255,119,0.02) inset;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;color:#001f0c;font-size:13px;
+  }
+  h1{
+    margin:0;font-size:20px;letter-spacing:0.6px;
+    color:var(--accent);
+    text-shadow: 0 0 18px rgba(0,255,119,0.06);
+  }
+  p.lead{margin:0;color:var(--muted);font-size:13px}
+
+  /* glitch */
+  .glitch{
+    position:relative;
+    display:inline-block;
+  }
+  .glitch::before,
+  .glitch::after{
+    content:attr(data-text);
+    position:absolute;left:0;top:0;
+    width:100%;height:100%;
+    opacity:0.8;
+    clip-path:polygon(0 0, 100% 0, 100% 33%, 0 33%);
+  }
+  .glitch::before{transform:translate(-1.5px,-1.2px);mix-blend-mode:screen;color:#00ff66;opacity:0.22}
+  .glitch::after{transform:translate(1.2px,1.6px);mix-blend-mode:screen;color:#00bb88;opacity:0.16}
+  .glitch[data-text]:hover{animation:glitch-anim 0.8s linear infinite}
+  @keyframes glitch-anim{
+    0%{transform:translateX(0)}
+    20%{transform:translateX(-1px)}
+    40%{transform:translateX(1px)}
+    60%{transform:translateX(-0.5px)}
+    100%{transform:translateX(0)}
+  }
+
+  nav{
+    display:flex;gap:12px;align-items:center;
+  }
+  nav a{
+    color:var(--accent);text-decoration:none;padding:8px 12px;border-radius:6px;
+    background:transparent;font-size:13px;border:1px solid transparent;
+    transition:all .18s;
+  }
+  nav a:hover{ background:rgba(0,255,119,0.03);border-color:rgba(0,255,119,0.06);transform:translateY(-2px) }
+
+  /* layout */
+  main{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 360px;gap:20px}
+  .panel{
+    background:linear-gradient(180deg, rgba(7,16,18,0.45), rgba(10,10,10,0.4));
+    border-radius:10px;padding:18px;border:1px solid rgba(0,255,119,0.06);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.7);
+  }
+
+  /* left content (features + downloads) */
+  .features{padding:12px}
+  .features li{margin:10px 0;color:var(--accent);font-size:14px}
+  .download-section{margin-top:18px;border-radius:8px;padding:12px;background:var(--card);border:1px solid rgba(0,255,119,0.04)}
+  .file-link{
+    display:inline-block;margin:8px 8px 8px 0;padding:8px 12px;border-radius:6px;color:#001b12;background:linear-gradient(180deg,#00ff88,#00d86a);
+    text-decoration:none;font-weight:700;font-size:13px;box-shadow:0 6px 18px rgba(0,255,119,0.04);
+    transition:transform .12s, filter .12s;
+  }
+  .file-link:hover{transform:translateY(-3px) scale(1.03);filter:brightness(1.03)}
+
+  /* terminal box on right */
+  .terminal{
+    background:#030403;border-radius:8px;padding:14px;border:1px solid rgba(0,255,119,0.06);
+    font-size:13px;color:#9fffbf;line-height:1.5;height:100%;display:flex;flex-direction:column;
+  }
+  .term-header{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+  .dots{display:flex;gap:6px}
+  .dot{width:11px;height:11px;border-radius:50%;background:rgba(0,255,119,0.12);border:1px solid rgba(0,255,119,0.18)}
+  .term-body{flex:1;overflow:auto;padding:6px 2px;font-family:inherit}
+  .cmd{color:#b6ffd3}
+  .muted{color:rgba(150,200,170,0.35);font-size:12px}
+
+  /* code block style */
+  pre.terminal-code{
+    background:transparent;border-radius:6px;padding:8px;margin:8px 0;color:#abffce;font-size:13px;overflow:auto;
+    border-left:3px solid rgba(0,255,119,0.08);
+  }
+
+  /* footer */
+  footer{margin-top:26px;color:var(--muted);text-align:center;font-size:12px}
+
+  /* subtle scanline */
+  .scanlines::before{
+    content:"";
+    position:absolute;left:0;top:0;right:0;bottom:0;
+    background-image:linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size:100% 4px;pointer-events:none;mix-blend-mode:overlay;opacity:0.06;
+  }
+
+  /* responsive */
+  @media(max-width:980px){
+    main{grid-template-columns:1fr; padding-bottom:40px}
+    .terminal{height:auto}
+  }
+</style>
+</head>
+<body>
+  <header class="scanlines">
+    <div class="title">
+      <div class="logo">MT</div>
+      <div>
+        <h1 class="glitch" data-text="Multi-threaded HTTP Server">Multi-threaded HTTP Server</h1>
+        <p class="lead muted">low-level socket server • concurrency • hardened</p>
+      </div>
+    </div>
+
+    <nav>
+      <a href="/">home</a>
+      <a href="/about.html">about</a>
+      <a href="/contact.html">contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2 style="margin:0 0 12px 0;color:var(--accent)">▶ Server Features</h2>
+      <ul class="features">
+        <li>Custom thread-pool — configurable size & worker lifecycle</li>
+        <li>Binary-safe file transfer (png, jpg, txt)</li>
+        <li>JSON POST → creates timestamped files in <code>/uploads</code></li>
+        <li>Path traversal and Host header validation</li>
+        <li>HTTP/1.1 keep-alive with connection limits</li>
+        <li>Compact, human-readable logging + rotation-ready</li>
+      </ul>
+
+      <div class="download-section">
+        <h3 style="color:var(--accent);margin:0 0 8px 0">Test File Downloads</h3>
+        <p class="muted" style="margin:0 0 10px 0">Use these routes to check binary delivery & headers</p>
+        <a href="/logo.png" class="file-link">logo.png</a>
+        <a href="/photo.jpg" class="file-link">photo.jpg</a>
+        <a href="/sample.txt" class="file-link">sample.txt</a>
+        <a href="/readme.txt" class="file-link">README</a>
+      </div>
+
+      <div class="download-section" style="margin-top:14px;">
+        <h3 style="color:var(--accent);margin:0 0 8px 0">POST /upload</h3>
+        <p class="muted">Send JSON (Content-Type: application/json)</p>
+        <pre class="terminal-code">curl -X POST http://localhost:8080/upload \
+  -H "Content-Type: application/json" \
+  -d '{"test":"data","timestamp":"2024-03-15"}'</pre>
+      </div>
+    </section>
+
+    <aside class="terminal panel" aria-hidden="false">
+      <div class="term-header">
+        <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        <div style="margin-left:8px;font-weight:700;color:#bfffd6">server@localhost</div>
+      </div>
+
+      <div class="term-body">
+        <div><span class="muted">[INFO]</span> Listening on <span class="cmd">0.0.0.0:8080</span></div>
+        <div><span class="muted">[POOL]</span> Threads: <span class="cmd">10</span> | MaxQueue: <span class="cmd">50</span></div>
+        <div style="height:8px"></div>
+        <div class="muted">last requests</div>
+        <pre style="margin:8px 0 0 0;color:#8fffc7">[2025-10-07T10:51Z] GET / → 200 OK
+[2025-10-07T10:52Z] GET /sample.txt → 200 OK
+[2025-10-07T10:53Z] POST /upload → 201 Created (uploads/20251007_1053.json)</pre>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <div>⚙️ Multi-threaded HTTP Server — Socket Programming Project</div>
+  </footer>
+</body>
+</html>
