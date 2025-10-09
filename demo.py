@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Demo script for HTTP server features
 
 import requests
