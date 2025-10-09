@@ -1,0 +1,15 @@
+{
+  "test": "data",
+  "timestamp": "2025-10-08T13:01:12.045808",
+  "numbers": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "nested": {
+    "key": "value",
+    "boolean": true
+  }
+}
