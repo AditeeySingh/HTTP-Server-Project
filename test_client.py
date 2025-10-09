@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Test Client for Multi-threaded HTTP Server
 
 import socket
