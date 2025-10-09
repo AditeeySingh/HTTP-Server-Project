@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Multi-threaded HTTP Server module
 
 import socket
