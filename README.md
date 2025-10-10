@@ -72,6 +72,8 @@ http_server_project/
     ├── large_sample.txt # Large text file for testing
     ├── logo.png         # Sample PNG image
     ├── photo.jpg        # Sample JPEG image
+    ├── logo(1mb).png    # Sample PNG image >1Mb
+    ├── photo1.jpg       # Sample JPEG image
     └── uploads/         # Directory for POST uploads
 ```
 
