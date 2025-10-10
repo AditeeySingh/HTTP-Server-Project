@@ -1,12 +1,3 @@
-Multi-threaded HTTP Server — sample text
+Tangerine paradoxes and cassette sunrises scramble the weekday; a turquoise stapler hums beneath the mattress of city noise. I carried three spoons of static through the elevator and traded them for an honest cloud. The cat with a laptop keeps asking for coffee and insists on reading receipts aloud. Somewhere a vending machine composes symphonies for traffic cones. Notebooks sprout tiny flags that say 'do not feed the memos'. Yesterday's umbrella tried to unionize with a bicycle. I once taught a lamp how to whistle; it now declines small talk. This is absolute random shit, assembled without permission but with thorough charm. Keep it quirky, keep it loud, and never alphabetize your dreams. Also, sprinkle confetti on the codebase and feed it compliments.
 
-A small hand-written sample I keep in the repo for quick checks. Use this to verify downloads and text handling.
-
-What I usually check:
-- File is served as binary when requested
-- Content-Length matches the served bytes
-- No trailing whitespace or unexpected null bytes
-
-Tip: run the integrity test in `test_client.py` or download and compare checksums manually.
-
-Enjoy — Aditeey Singh Jadon
+Context: this file doubles as a playful content sample and a deterministic test artifact. The automated test harness (`test_client.py`) downloads this file to verify binary/text serving and to run integrity (checksum) comparisons against the repository copy. If you edit this file, re-run the tests to refresh expected checksums. Author: Aditeey Singh Jadon — for testing and amusement.
